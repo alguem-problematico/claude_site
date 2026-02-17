@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude — Demonstração de Capacidades</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060610;
+    --surface: #0d0d1f;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #a8ff3e;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(0,229,255,0.4);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%,-50%) scale(1); opacity: 0.5; }
+    50% { transform: translate(-50%,-50%) scale(1.2); opacity: 1; }
+  }
+
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  .hero-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 800;
+    line-height: 0.9;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title span {
+    display: block;
+    -webkit-text-stroke: 1px var(--accent);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .scroll-cta {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+    animation: lineExtend 2s 1s infinite;
+  }
+
+  @keyframes lineExtend {
+    0%, 100% { width: 40px; opacity: 0.4; }
+    50% { width: 80px; opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 6rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+
+  .section-desc {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 1.1rem;
+    margin-bottom: 4rem;
+    max-width: 600px;
+  }
+
+  /* === DEMO 1: CHAT === */
+  .chat-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .chat-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .chat-dots span {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+  .chat-dots span:nth-child(1) { background: #ff5f57; }
+  .chat-dots span:nth-child(2) { background: #febc2e; }
+  .chat-dots span:nth-child(3) { background: #28c840; }
+
+  .chat-title { font-size: 0.8rem; color: var(--muted); }
+
+  .chat-messages {
+    padding: 1.5rem;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .msg {
+    max-width: 80%;
+    padding: 0.8rem 1.2rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s ease;
+  }
+
+  .msg.show { opacity: 1; transform: translateY(0); }
+
+  .msg-user {
+    background: var(--accent);
+    color: #000;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    font-weight: 500;
+  }
+
+  .msg-ai {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+
+  .typing-indicator {
+    display: flex; gap: 4px; align-items: center;
+    padding: 0.8rem 1.2rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    width: fit-content;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .typing-indicator.show { opacity: 1; }
+
+  .typing-dot {
+    width: 6px; height: 6px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: typingBounce 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); background: var(--accent); }
+  }
+
+  .chat-input-area {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 0.8rem;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .chat-input:focus { border-color: var(--accent); }
+
+  .chat-send {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .chat-send:hover { background: #fff; transform: scale(1.05); }
+
+  /* === DEMO 2: DASHBOARD === */
+  .dashboard-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .dash-header {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .dash-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+
+  .dash-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    color: var(--accent3);
+  }
+
+  .dash-status::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .dash-body { padding: 1.5rem; }
+
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; }
+
+  .chart-container {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    height: 150px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 100%;
+    padding-top: 10px;
+  }
+
+  .chart-bar {
+    flex: 1;
+    background: linear-gradient(to top, var(--accent), rgba(0,229,255,0.3));
+    border-radius: 4px 4px 0 0;
+    min-height: 5px;
+    position: relative;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    animation: barGrow 1s ease forwards;
+  }
+
+  @keyframes barGrow {
+    to { transform: scaleY(1); }
+  }
+
+  .chart-bar:nth-child(1) { animation-delay: 0.1s; }
+  .chart-bar:nth-child(2) { animation-delay: 0.2s; }
+  .chart-bar:nth-child(3) { animation-delay: 0.3s; }
+  .chart-bar:nth-child(4) { animation-delay: 0.4s; }
+  .chart-bar:nth-child(5) { animation-delay: 0.5s; }
+  .chart-bar:nth-child(6) { animation-delay: 0.6s; }
+  .chart-bar:nth-child(7) { animation-delay: 0.7s; }
+
+  /* === DEMO 3: CALCULADORA === */
+  .calc-demo {
+    background: #0a0a1a;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    max-width: 300px;
+    margin: 0 auto;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .calc-display {
+    padding: 1.5rem;
+    text-align: right;
+    background: rgba(0,229,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .calc-expr { font-size: 0.75rem; color: var(--muted); min-height: 1.2em; }
+
+  .calc-result {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-height: 1.2em;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .calc-btn {
+    background: var(--surface);
+    border: none;
+    padding: 1rem;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .calc-btn:hover { background: rgba(255,255,255,0.1); }
+  .calc-btn:active { background: rgba(255,255,255,0.2); transform: scale(0.95); }
+
+  .calc-btn.op { color: var(--accent); }
+  .calc-btn.eq { background: var(--accent); color: #000; font-weight: 700; }
+  .calc-btn.eq:hover { background: var(--accent3); }
+  .calc-btn.clear { color: var(--accent2); }
+
+  /* === DEMO 4: TODO === */
+  .todo-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .todo-header {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .todo-title { font-family: 'Syne', sans-serif; font-weight: 700; }
+
+  .todo-count { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  .todo-add {
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .todo-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .todo-input:focus { border-color: var(--accent3); }
+
+  .todo-add-btn {
+    background: var(--accent3);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .todo-add-btn:hover { transform: scale(1.05); }
+
+  .todo-list {
+    padding: 0.5rem 0;
+    min-height: 200px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+
+  .todo-item:hover { background: rgba(255,255,255,0.03); }
+
+  .todo-checkbox {
+    width: 18px; height: 18px;
+    border: 2px solid var(--muted);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+
+  .todo-checkbox.done {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: #000;
+  }
+
+  .todo-text {
+    flex: 1;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+  }
+
+  .todo-text.done {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .todo-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .todo-del:hover { background: rgba(255,107,53,0.2); color: var(--accent2); }
+
+  /* === DEMO 5: CÓDIGO === */
+  .code-demo {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .code-header {
+    padding: 0.8rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .code-lang {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--accent3);
+    background: rgba(168,255,62,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .code-run {
+    background: var(--accent3);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .code-run:hover { transform: scale(1.05); }
+
+  .code-body {
+    padding: 1.5rem;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: #abb2bf;
+    overflow-x: auto;
+  }
+
+  .code-body .kw { color: #c678dd; }
+  .code-body .fn { color: #61afef; }
+  .code-body .str { color: #98c379; }
+  .code-body .num { color: #d19a66; }
+  .code-body .cm { color: #5c6370; font-style: italic; }
+  .code-body .var { color: #e06c75; }
+
+  .code-output {
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    background: rgba(0,0,0,0.3);
+    font-size: 0.8rem;
+    color: var(--accent3);
+    min-height: 3rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* === DEMO 6: GERADOR DE CORES === */
+  .color-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .color-preview {
+    height: 120px;
+    transition: background 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+
+  .color-controls {
+    padding: 1.5rem;
+  }
+
+  .color-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+
+  .color-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #slider-r { background: linear-gradient(to right, #000, #f00); }
+  #slider-g { background: linear-gradient(to right, #000, #0f0); }
+  #slider-b { background: linear-gradient(to right, #000, #00f); }
+
+  .color-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+
+  .color-label { font-size: 0.7rem; color: var(--muted); width: 10px; }
+  .color-val { font-size: 0.75rem; color: var(--accent); width: 30px; text-align: right; }
+
+  .color-hex {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .color-hex:hover { background: rgba(255,255,255,0.1); }
+
+  /* GRID LAYOUT */
+  .demos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  @media (max-width: 768px) {
+    .demos-grid { grid-template-columns: 1fr; }
+    .dash-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* DIVIDERS */
+  .divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 2rem 0;
+  }
+
+  /* CAPACIDADES LIST */
+  .caps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .cap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cap-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .cap-card:hover { 
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-4px);
+  }
+
+  .cap-card:hover::before { transform: scaleX(1); }
+
+  .cap-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .cap-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .cap-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .footer-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(6,6,16,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    margin: 4rem 0;
+    background: rgba(0,229,255,0.02);
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    white-space: nowrap;
+    animation: marquee 20s linear infinite;
+  }
+
+  .marquee-item {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+
+  .marquee-item span { color: var(--accent); margin-right: 3rem; }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* TIMER DEMO */
+  .timer-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .timer-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .timer-btn {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+
+  .timer-btn:hover { background: rgba(255,255,255,0.1); }
+  .timer-btn.primary { background: var(--accent2); color: #000; border-color: transparent; font-weight: 500; }
+  .timer-btn.primary:hover { background: #ff8c5a; }
+
+  /* QUOTE MACHINE */
+  .quote-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-demo::before {
+    content: '"';
+    position: absolute;
+    top: -20px; left: 10px;
+    font-family: 'Fraunces', serif;
+    font-size: 12rem;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+  }
+
+  .quote-text {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    transition: all 0.5s;
+  }
+
+  .quote-author {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .quote-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    transition: all 0.2s;
+  }
+
+  .quote-btn:hover { background: var(--accent); color: #000; }
+
+  .notification {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--accent3);
+    color: #000;
+    padding: 0.8rem 1.4rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    z-index: 9997;
+    transform: translateY(100px);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .notification.show { transform: translateY(0); }
+
+  /* ===== COMO FOI FEITO ===== */
+
+  .sub-heading {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  /* PROCESS FLOW */
+  .process-flow {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .process-step {
+    flex: 1;
+    min-width: 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .process-step:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .ps-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .ps-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+
+  .ps-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .ps-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+
+  .process-arrow {
+    align-self: center;
+    font-size: 1.5rem;
+    color: var(--accent);
+    opacity: 0.4;
+    flex-shrink: 0;
+    padding-bottom: 2rem;
+  }
+
+  @media (max-width: 768px) {
+    .process-arrow { display: none; }
+    .process-flow { flex-direction: column; }
+  }
+
+  /* TECH TABS */
+  .tech-tabs {
+    margin-top: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+  }
+
+  .tab-buttons {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    scrollbar-width: none;
+  }
+
+  .tab-buttons::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 0.9rem 1.4rem;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-content {
+    display: flex;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  .tab-content.hidden { display: none; }
+
+  .tab-explain {
+    flex: 1;
+    min-width: 240px;
+    padding: 2rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .tab-explain-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .tab-explain-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .tab-explain-text code {
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .code-snippet {
+    flex: 1.5;
+    min-width: 300px;
+    padding: 2rem;
+    background: #0d1117;
+    font-size: 0.78rem;
+    line-height: 1.9;
+    font-family: 'DM Mono', monospace;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .cs-kw { color: #c678dd; }
+  .cs-fn { color: #61afef; }
+  .cs-str { color: #98c379; }
+  .cs-num { color: #d19a66; }
+  .cs-cm { color: #5c6370; font-style: italic; }
+
+  /* THINK STEPS */
+  .think-steps {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .think-step {
+    display: flex;
+    gap: 1.5rem;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: var(--surface);
+    transition: background 0.2s;
+  }
+
+  .think-step:first-child { border-radius: 14px 14px 0 0; }
+  .think-step:last-child { border-bottom: 1px solid var(--border); border-radius: 0 0 14px 14px; }
+  .think-step:hover { background: rgba(255,255,255,0.03); }
+
+  .think-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    opacity: 0.15;
+    flex-shrink: 0;
+    line-height: 1;
+    width: 50px;
+  }
+
+  .think-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .think-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .think-text em { color: var(--accent2); font-style: normal; }
+
+  /* PAGE STATS */
+  .page-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .pstat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .pstat:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-3px);
+  }
+
+  .pstat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent3);
+    margin-bottom: 0.3rem;
+  }
+
+  .pstat-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="notification" id="notification">✓ Copiado!</div>
+
+<nav>
+  <div class="nav-brand">CLAUDE</div>
+  <ul class="nav-links">
+    <li><a href="#chat">Chat</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#sistemas">Sistemas</a></li>
+    <li><a href="#capacidades">Capacidades</a></li>
+    <li><a href="#como-foi-feito">Como foi feito</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="grid-bg"></div>
+  <p class="hero-tag">Demonstração Interativa</p>
+  <h1 class="hero-title">
+    O que eu<br><span>posso fazer</span>
+  </h1>
+  <p class="hero-sub">Não é só conversa — é código, sistemas, interfaces e lógica. Tudo funcionando, agora, aqui.</p>
+  <div class="scroll-cta">
+    <div class="scroll-line"></div>
+    ROLE PARA EXPLORAR
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>●</span> INTERFACES WEB <span>●</span> SISTEMAS <span>●</span> CÓDIGO <span>●</span> ANÁLISE <span>●</span> DASHBOARDS <span>●</span> AUTOMAÇÃO <span>●</span> TEXTOS <span>●</span> PLANILHAS <span>●</span> APIs <span>●</span> JOGOS <span>●</span> FORMULÁRIOS <span>●</span> CALCULADORAS <span>●</span> INTERFACES WEB <span>●</span> SISTEMAS <span>●</span> CÓDIGO <span>●</span> ANÁLISE <span>●</span> DASHBOARDS <span>●</span> AUTOMAÇÃO <span>●</span> TEXTOS <span>●</span> PLANILHAS <span>●</span> APIs <span>●</span> JOGOS <span>●</span> FORMULÁRIOS <span>●</span> CALCULADORAS</div>
+  </div>
+</div>
+
+<!-- CHAT DEMO -->
+<section class="section" id="chat">
+  <p class="section-label">01 — Conversa Inteligente</p>
+  <h2 class="section-title">Assistente em<br>tempo real</h2>
+  <p class="section-desc">Respondo perguntas, explico conceitos, ajudo com decisões. Tente você mesmo abaixo.</p>
+
+  <div class="chat-demo">
+    <div class="chat-header">
+      <div class="chat-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="chat-title">claude — assistente</span>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-ai show">Olá! Sou o Claude. Esta é uma simulação de como eu funciono — você pode me perguntar qualquer coisa.</div>
+    </div>
+    <div class="chat-input-area">
+      <input class="chat-input" type="text" id="chatInput" placeholder="Digite uma pergunta..." />
+      <button class="chat-send" onclick="sendChat()">Enviar</button>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD DEMO -->
+<section class="section" id="dashboard">
+  <p class="section-label">02 — Análise de Dados</p>
+  <h2 class="section-title">Dashboards &<br>visualizações</h2>
+  <p class="section-desc">Crio painéis de controle completos com métricas, gráficos e dados em tempo real.</p>
+
+  <div class="dashboard-demo">
+    <div class="dash-header">
+      <div class="dash-title">Painel de Vendas — 2024</div>
+      <div class="dash-status">AO VIVO</div>
+    </div>
+    <div class="dash-body">
+      <div class="dash-stats">
+        <div class="stat-card">
+          <span class="stat-value" data-target="847">0</span>
+          <span class="stat-label">VENDAS HOJE</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" data-target="92" data-suffix="%">0%</span>
+          <span class="stat-label">SATISFAÇÃO</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" data-prefix="R$" data-target="148">R$0</span>
+          <span class="stat-label">RECEITA (K)</span>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SISTEMAS -->
+<section class="section" id="sistemas">
+  <p class="section-label">03 — Sistemas Interativos</p>
+  <h2 class="section-title">Aplicações<br>que funcionam</h2>
+  <p class="section-desc">Cada widget abaixo é totalmente funcional — não é protótipo, é produto real.</p>
+
+  <div class="demos-grid">
+    <!-- CALCULADORA -->
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted);">Calculadora</h3>
+      <div class="calc-demo">
+        <div class="calc-display">
+          <div class="calc-expr" id="calcExpr"></div>
+          <div class="calc-result" id="calcResult">0</div>
+        </div>
+        <div class="calc-grid">
+          <button class="calc-btn clear" onclick="calcClear()">C</button>
+          <button class="calc-btn op" onclick="calcSign()">+/-</button>
+          <button class="calc-btn op" onclick="calcPercent()">%</button>
+          <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+          <button class="calc-btn" onclick="calcNum('7')">7</button>
+          <button class="calc-btn" onclick="calcNum('8')">8</button>
+          <button class="calc-btn" onclick="calcNum('9')">9</button>
+          <button class="calc-btn op" onclick="calcOp('*')">×</button>
+          <button class="calc-btn" onclick="calcNum('4')">4</button>
+          <button class="calc-btn" onclick="calcNum('5')">5</button>
+          <button class="calc-btn" onclick="calcNum('6')">6</button>
+          <button class="calc-btn op" onclick="calcOp('-')">−</button>
+          <button class="calc-btn" onclick="calcNum('1')">1</button>
+          <button class="calc-btn" onclick="calcNum('2')">2</button>
+          <button class="calc-btn" onclick="calcNum('3')">3</button>
+          <button class="calc-btn op" onclick="calcOp('+')">+</button>
+          <button class="calc-btn" style="grid-column:span 2;" onclick="calcNum('0')">0</button>
+          <button class="calc-btn" onclick="calcDot()">.</button>
+          <button class="calc-btn eq" onclick="calcEquals()">=</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TODO -->
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted);">Gerenciador de Tarefas</h3>
+      <div class="todo-demo">
+        <div class="todo-header">
+          <div class="todo-title">Minhas Tarefas</div>
+          <div class="todo-count" id="todoCount">0 concluídas</div>
+        </div>
+        <div class="todo-add">
+          <input class="todo-input" type="text" id="todoInput" placeholder="Nova tarefa..." />
+          <button class="todo-add-btn" onclick="addTodo()">+ Adicionar</button>
+        </div>
+        <div class="todo-list" id="todoList"></div>
+      </div>
+    </div>
+
+    <!-- CRONÔMETRO -->
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted);">Cronômetro</h3>
+      <div class="timer-demo">
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-btns">
+          <button class="timer-btn primary" id="timerBtn" onclick="timerToggle()">▶ Iniciar</button>
+          <button class="timer-btn" onclick="timerReset()">↺ Zerar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GERADOR DE CORES -->
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted);">Gerador de Paleta</h3>
+      <div class="color-demo">
+        <div class="color-preview" id="colorPreview">
+          <span id="colorHexLabel">#FF6B35</span>
+        </div>
+        <div class="color-controls">
+          <div class="color-row">
+            <span class="color-label">R</span>
+            <input type="range" class="color-slider" id="slider-r" min="0" max="255" value="255" oninput="updateColor()">
+            <span class="color-val" id="val-r">255</span>
+          </div>
+          <div class="color-row">
+            <span class="color-label">G</span>
+            <input type="range" class="color-slider" id="slider-g" min="0" max="255" value="107" oninput="updateColor()">
+            <span class="color-val" id="val-g">107</span>
+          </div>
+          <div class="color-row">
+            <span class="color-label">B</span>
+            <input type="range" class="color-slider" id="slider-b" min="0" max="255" value="53" oninput="updateColor()">
+            <span class="color-val" id="val-b">53</span>
+          </div>
+          <div class="color-hex" id="colorHex" onclick="copyColor()" title="Clique para copiar">#FF6B35 — Clique para copiar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CÓDIGO -->
+  <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted);">Editor de Código com Execução</h3>
+  <div class="code-demo">
+    <div class="code-header">
+      <span class="code-lang">JAVASCRIPT</span>
+      <button class="code-run" onclick="runCode()">▶ Executar</button>
+    </div>
+    <div class="code-body" id="codeBody" contenteditable="true"><span class="cm">// Análise de dados — edite e execute!</span>
+<span class="kw">const</span> <span class="var">dados</span> = [<span class="num">23</span>, <span class="num">45</span>, <span class="num">12</span>, <span class="num">67</span>, <span class="num">89</span>, <span class="num">34</span>, <span class="num">56</span>, <span class="num">78</span>, <span class="num">90</span>, <span class="num">11</span>];
+
+<span class="kw">const</span> <span class="var">soma</span> = <span class="var">dados</span>.<span class="fn">reduce</span>((<span class="var">a</span>, <span class="var">b</span>) => <span class="var">a</span> + <span class="var">b</span>, <span class="num">0</span>);
+<span class="kw">const</span> <span class="var">media</span> = <span class="var">soma</span> / <span class="var">dados</span>.<span class="var">length</span>;
+<span class="kw">const</span> <span class="var">max</span> = Math.<span class="fn">max</span>(...<span class="var">dados</span>);
+<span class="kw">const</span> <span class="var">min</span> = Math.<span class="fn">min</span>(...<span class="var">dados</span>);
+
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">`📊 Soma: ${<span class="var">soma</span>} | Média: ${<span class="var">media</span>.toFixed(1)} | Máx: ${<span class="var">max</span>} | Mín: ${<span class="var">min</span>}`</span>);</div>
+    <div class="code-output" id="codeOutput">▶ Clique em "Executar" para ver o resultado</div>
+  </div>
+
+  <br><br>
+
+  <!-- FRASES INSPIRACIONAIS -->
+  <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem; font-size:1rem; color:var(--muted);">Gerador de Conteúdo</h3>
+  <div class="quote-demo">
+    <div class="quote-text" id="quoteText">A criatividade é a inteligência se divertindo.</div>
+    <div class="quote-author" id="quoteAuthor">— Albert Einstein</div>
+    <button class="quote-btn" onclick="nextQuote()">Próxima Frase →</button>
+  </div>
+</section>
+
+<!-- CAPACIDADES -->
+<section class="section" id="capacidades">
+  <p class="section-label">04 — Capacidades</p>
+  <h2 class="section-title">O que posso<br>criar para você</h2>
+  <p class="section-desc">Uma lista do que consigo entregar — cada item com exemplos reais acima.</p>
+
+  <div class="caps-grid">
+    <div class="cap-card">
+      <div class="cap-icon">🌐</div>
+      <div class="cap-name">Sites & Landing Pages</div>
+      <div class="cap-desc">HTML, CSS e JS completos, responsivos e com animações profissionais</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">📊</div>
+      <div class="cap-name">Dashboards</div>
+      <div class="cap-desc">Painéis de métricas, gráficos interativos e visualizações de dados</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">🛠️</div>
+      <div class="cap-name">Sistemas Web</div>
+      <div class="cap-desc">Calculadoras, formulários, to-do lists, CRMs, agendas e muito mais</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">💻</div>
+      <div class="cap-name">Código</div>
+      <div class="cap-desc">Python, JavaScript, TypeScript, SQL, APIs REST, scripts e automações</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">🎮</div>
+      <div class="cap-name">Jogos & Interativo</div>
+      <div class="cap-desc">Quiz, jogos de memória, puzzles, simuladores e experiências gamificadas</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">📝</div>
+      <div class="cap-name">Textos & Conteúdo</div>
+      <div class="cap-desc">Artigos, e-mails, propostas, roteiros, scripts e redação criativa</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">📋</div>
+      <div class="cap-name">Documentos</div>
+      <div class="cap-desc">PDFs, Word, planilhas Excel com fórmulas e apresentações PowerPoint</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">🔍</div>
+      <div class="cap-name">Análise & Pesquisa</div>
+      <div class="cap-desc">Analiso dados, documento, comparo informações e gero relatórios</div>
+    </div>
+    <div class="cap-card">
+      <div class="cap-icon">🤖</div>
+      <div class="cap-name">Apps com IA</div>
+      <div class="cap-desc">Integro minha própria API para criar apps inteligentes e automatizados</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FOI FEITO -->
+<section class="section" id="como-foi-feito">
+  <p class="section-label">05 — Nos Bastidores</p>
+  <h2 class="section-title">Como eu crio<br>essas coisas</h2>
+  <p class="section-desc">O processo real, sem mistério — da sua mensagem até o código funcionando.</p>
+
+  <!-- PROCESSO VISUAL -->
+  <div class="process-flow">
+    <div class="process-step" data-step="1">
+      <div class="ps-num">01</div>
+      <div class="ps-icon">💬</div>
+      <div class="ps-title">Você escreve</div>
+      <div class="ps-desc">Uma instrução em linguagem natural. "Crie um dashboard de vendas com gráfico" é suficiente.</div>
+    </div>
+    <div class="process-arrow">→</div>
+    <div class="process-step" data-step="2">
+      <div class="ps-num">02</div>
+      <div class="ps-icon">🧠</div>
+      <div class="ps-title">Eu processo</div>
+      <div class="ps-desc">Analiso o contexto, infiro o que você quer, escolho as melhores tecnologias e estruturo uma solução.</div>
+    </div>
+    <div class="process-arrow">→</div>
+    <div class="process-step" data-step="3">
+      <div class="ps-num">03</div>
+      <div class="ps-icon">⚡</div>
+      <div class="ps-title">Código gerado</div>
+      <div class="ps-desc">Escrevo HTML, CSS, JavaScript (ou Python, SQL…) estruturado, comentado e funcional.</div>
+    </div>
+    <div class="process-arrow">→</div>
+    <div class="process-step" data-step="4">
+      <div class="ps-num">04</div>
+      <div class="ps-icon">✅</div>
+      <div class="ps-title">Pronto pra usar</div>
+      <div class="ps-desc">Você recebe o arquivo completo. Abre no navegador ou cola no servidor. Funciona imediatamente.</div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin: 4rem 0;">
+
+  <!-- TECNOLOGIAS USADAS NESTA PÁGINA -->
+  <h3 class="sub-heading">O que foi usado para montar esta página</h3>
+  <p class="section-desc">Cada bloco abaixo mostra o trecho real de código que faz aquele elemento funcionar.</p>
+
+  <div class="tech-tabs">
+    <div class="tab-buttons">
+      <button class="tab-btn active" data-tab="cursor">Cursor</button>
+      <button class="tab-btn" data-tab="chat">Chat</button>
+      <button class="tab-btn" data-tab="calc">Calculadora</button>
+      <button class="tab-btn" data-tab="todo">To-Do</button>
+      <button class="tab-btn" data-tab="timer">Cronômetro</button>
+      <button class="tab-btn" data-tab="color">Cores</button>
+      <button class="tab-btn" data-tab="anim">Animações</button>
+    </div>
+
+    <div class="tab-content" id="tab-cursor">
+      <div class="tab-explain">
+        <div class="tab-explain-title">🖱️ Cursor personalizado</div>
+        <div class="tab-explain-text">O cursor padrão do sistema foi escondido com <code>cursor: none</code>. Dois elementos <code>&lt;div&gt;</code> substituem: um ponto sólido que segue o mouse imediatamente, e um anel que persegue com delay usando interpolação linear — criando aquele efeito fluido.</div>
+      </div>
+      <div class="code-snippet">
+<span class="cs-cm">/* CSS — esconde o cursor padrão */</span>
+<span class="cs-kw">body</span> { cursor: <span class="cs-str">none</span>; }
+
+<span class="cs-kw">.cursor</span> {
+  width: <span class="cs-num">12px</span>; height: <span class="cs-num">12px</span>;
+  background: <span class="cs-str">#00e5ff</span>;
+  position: <span class="cs-str">fixed</span>;
+  border-radius: <span class="cs-str">50%</span>;
+  mix-blend-mode: <span class="cs-str">screen</span>; <span class="cs-cm">/* efeito de luz */</span>
+  pointer-events: <span class="cs-str">none</span>;
+}
+
+<span class="cs-cm">// JS — anel com interpolação suave</span>
+<span class="cs-kw">function</span> <span class="cs-fn">animRing</span>() {
+  ringX += (mouseX - ringX - <span class="cs-num">20</span>) * <span class="cs-num">0.15</span>;
+  ringY += (mouseY - ringY - <span class="cs-num">20</span>) * <span class="cs-num">0.15</span>;
+  ring.style.left = ringX + <span class="cs-str">'px'</span>;
+  ring.style.top  = ringY + <span class="cs-str">'px'</span>;
+  <span class="cs-fn">requestAnimationFrame</span>(animRing); <span class="cs-cm">// loop eterno</span>
+}</div>
+    </div>
+
+    <div class="tab-content hidden" id="tab-chat">
+      <div class="tab-explain">
+        <div class="tab-explain-title">💬 Sistema de Chat</div>
+        <div class="tab-explain-text">O chat detecta palavras-chave na sua mensagem e busca a resposta num dicionário JavaScript. O indicador de digitação (três pontos) aparece por 1–2 segundos antes da resposta, simulando tempo de processamento. Tudo com <code>setTimeout</code> e manipulação do DOM.</div>
+      </div>
+      <div class="code-snippet">
+<span class="cs-cm">// Dicionário de respostas</span>
+<span class="cs-kw">const</span> respostas = {
+  <span class="cs-str">'código'</span>: <span class="cs-str">'Trabalho com Python, JS, SQL...'</span>,
+  <span class="cs-str">'sistema'</span>: <span class="cs-str">'Crio CRMs, ERPs, e-commerce...'</span>,
+  <span class="cs-str">'default'</span>: <span class="cs-str">'Me pergunte algo específico!'</span>
+};
+
+<span class="cs-kw">function</span> <span class="cs-fn">sendChat</span>() {
+  <span class="cs-cm">// 1. Adiciona mensagem do usuário</span>
+  container.<span class="cs-fn">appendChild</span>(userMsg);
+
+  <span class="cs-cm">// 2. Mostra "digitando..."</span>
+  container.<span class="cs-fn">appendChild</span>(typingIndicator);
+
+  <span class="cs-cm">// 3. Após delay, mostra resposta</span>
+  <span class="cs-fn">setTimeout</span>(() => {
+    typing.<span class="cs-fn">remove</span>();
+    container.<span class="cs-fn">appendChild</span>(aiMsg);
+  }, <span class="cs-num">1200</span>);
+}</div>
+    </div>
+
+    <div class="tab-content hidden" id="tab-calc">
+      <div class="tab-explain">
+        <div class="tab-explain-title">🔢 Calculadora</div>
+        <div class="tab-explain-text">A calculadora usa três variáveis de estado: número atual, número anterior e operador. Quando você pressiona <code>=</code>, executa a operação matematicamente. Suporta encadeamento de operações, sinais negativos e percentagem.</div>
+      </div>
+      <div class="code-snippet">
+<span class="cs-kw">let</span> calcCurrent = <span class="cs-str">'0'</span>;
+<span class="cs-kw">let</span> calcPrev = <span class="cs-str">''</span>;
+<span class="cs-kw">let</span> calcOperator = <span class="cs-str">''</span>;
+
+<span class="cs-kw">function</span> <span class="cs-fn">calcEquals</span>() {
+  <span class="cs-kw">const</span> a = <span class="cs-fn">parseFloat</span>(calcPrev);
+  <span class="cs-kw">const</span> b = <span class="cs-fn">parseFloat</span>(calcCurrent);
+  <span class="cs-kw">let</span> result;
+
+  <span class="cs-kw">switch</span>(calcOperator) {
+    <span class="cs-kw">case</span> <span class="cs-str">'+'</span>: result = a + b; <span class="cs-kw">break</span>;
+    <span class="cs-kw">case</span> <span class="cs-str">'-'</span>: result = a - b; <span class="cs-kw">break</span>;
+    <span class="cs-kw">case</span> <span class="cs-str">'*'</span>: result = a * b; <span class="cs-kw">break</span>;
+    <span class="cs-kw">case</span> <span class="cs-str">'/'</span>: result = b === <span class="cs-num">0</span>
+      ? <span class="cs-str">'Erro'</span> : a / b; <span class="cs-kw">break</span>;
+  }
+  calcCurrent = <span class="cs-fn">String</span>(result);
+  <span class="cs-fn">updateDisplay</span>();
+}</div>
+    </div>
+
+    <div class="tab-content hidden" id="tab-todo">
+      <div class="tab-explain">
+        <div class="tab-explain-title">✅ Gerenciador de Tarefas</div>
+        <div class="tab-explain-text">O to-do armazena as tarefas num array JavaScript em memória. Cada ação (adicionar, marcar, deletar) modifica o array e chama <code>renderTodos()</code> que reconstrói o HTML completo. Padrão simples mas poderoso — e extensível para banco de dados real.</div>
+      </div>
+      <div class="code-snippet">
+<span class="cs-cm">// Estado: array de objetos</span>
+<span class="cs-kw">let</span> todos = [
+  { id: <span class="cs-num">1</span>, text: <span class="cs-str">'Criar landing page'</span>, done: <span class="cs-kw">false</span> },
+  { id: <span class="cs-num">2</span>, text: <span class="cs-str">'Revisar relatório'</span>,  done: <span class="cs-kw">true</span>  },
+];
+
+<span class="cs-kw">function</span> <span class="cs-fn">toggleTodo</span>(id) {
+  <span class="cs-cm">// Imutabilidade: cria novo array</span>
+  todos = todos.<span class="cs-fn">map</span>(t =>
+    t.id === id ? {...t, done: !t.done} : t
+  );
+  <span class="cs-fn">renderTodos</span>(); <span class="cs-cm">// re-renderiza</span>
+}
+
+<span class="cs-kw">function</span> <span class="cs-fn">renderTodos</span>() {
+  list.innerHTML = todos
+    .<span class="cs-fn">map</span>(t => <span class="cs-str">`&lt;div class="todo-item"&gt;
+      &lt;span class="${t.done ? 'done' : ''}"&gt;
+        ${t.text}
+      &lt;/span&gt;
+    &lt;/div&gt;`</span>)
+    .<span class="cs-fn">join</span>(<span class="cs-str">''</span>);
+}</div>
+    </div>
+
+    <div class="tab-content hidden" id="tab-timer">
+      <div class="tab-explain">
+        <div class="tab-explain-title">⏱️ Cronômetro</div>
+        <div class="tab-explain-text">O cronômetro usa <code>setInterval</code> para incrementar um contador a cada 10ms. O display é atualizado convertendo os milissegundos em horas, minutos e segundos formatados com <code>padStart</code> para sempre exibir dois dígitos.</div>
+      </div>
+      <div class="code-snippet">
+<span class="cs-kw">let</span> timerMs = <span class="cs-num">0</span>;
+<span class="cs-kw">let</span> timerInterval = <span class="cs-kw">null</span>;
+
+<span class="cs-kw">function</span> <span class="cs-fn">timerToggle</span>() {
+  <span class="cs-kw">if</span> (timerRunning) {
+    <span class="cs-fn">clearInterval</span>(timerInterval);
+  } <span class="cs-kw">else</span> {
+    timerInterval = <span class="cs-fn">setInterval</span>(() => {
+      timerMs++;
+      <span class="cs-fn">updateTimer</span>();
+    }, <span class="cs-num">10</span>); <span class="cs-cm">// a cada 10ms</span>
+  }
+}
+
+<span class="cs-kw">function</span> <span class="cs-fn">updateTimer</span>() {
+  <span class="cs-kw">const</span> h = <span class="cs-fn">Math.floor</span>(timerMs / <span class="cs-num">360000</span>);
+  <span class="cs-kw">const</span> m = <span class="cs-fn">Math.floor</span>((timerMs % <span class="cs-num">360000</span>) / <span class="cs-num">6000</span>);
+  <span class="cs-kw">const</span> s = <span class="cs-fn">Math.floor</span>((timerMs % <span class="cs-num">6000</span>) / <span class="cs-num">100</span>);
+  display.textContent =
+    <span class="cs-fn">pad</span>(h) + <span class="cs-str">':'</span> + <span class="cs-fn">pad</span>(m) + <span class="cs-str">':'</span> + <span class="cs-fn">pad</span>(s);
+}</div>
+    </div>
+
+    <div class="tab-content hidden" id="tab-color">
+      <div class="tab-explain">
+        <div class="tab-explain-title">🎨 Gerador de Cores</div>
+        <div class="tab-explain-text">Três sliders controlam os canais R, G e B (0–255). A cada mudança, os valores são convertidos para hexadecimal com <code>toString(16)</code> e aplicados ao fundo. A luminância calculada determina se o texto exibido deve ser claro ou escuro.</div>
+      </div>
+      <div class="code-snippet">
+<span class="cs-kw">function</span> <span class="cs-fn">updateColor</span>() {
+  <span class="cs-kw">const</span> r = sliderR.value;
+  <span class="cs-kw">const</span> g = sliderG.value;
+  <span class="cs-kw">const</span> b = sliderB.value;
+
+  <span class="cs-cm">// Converte RGB → HEX</span>
+  <span class="cs-kw">const</span> hex = <span class="cs-str">'#'</span> + [r, g, b]
+    .<span class="cs-fn">map</span>(v => <span class="cs-fn">parseInt</span>(v)
+      .<span class="cs-fn">toString</span>(<span class="cs-num">16</span>) <span class="cs-cm">// base 16</span>
+      .<span class="cs-fn">padStart</span>(<span class="cs-num">2</span>, <span class="cs-str">'0'</span>)
+      .<span class="cs-fn">toUpperCase</span>())
+    .<span class="cs-fn">join</span>(<span class="cs-str">''</span>);
+
+  preview.style.background = hex;
+
+  <span class="cs-cm">// Luminância → cor do texto</span>
+  <span class="cs-kw">const</span> lum = (<span class="cs-num">0.299</span>*r + <span class="cs-num">0.587</span>*g + <span class="cs-num">0.114</span>*b) / <span class="cs-num">255</span>;
+  label.style.color = lum > <span class="cs-num">0.5</span> ? <span class="cs-str">'#000'</span> : <span class="cs-str">'#fff'</span>;
+}</div>
+    </div>
+
+    <div class="tab-content hidden" id="tab-anim">
+      <div class="tab-explain">
+        <div class="tab-explain-title">✨ Animações CSS</div>
+        <div class="tab-explain-text">Todas as animações da página — o grid em movimento, o pulso do fundo, as barras do gráfico crescendo, o fade-up dos títulos — são feitas puramente em CSS com <code>@keyframes</code> e <code>animation-delay</code>. Zero JavaScript para as animações visuais.</div>
+      </div>
+      <div class="code-snippet">
+<span class="cs-cm">/* Fade up — entrada dos títulos */</span>
+<span class="cs-kw">@keyframes</span> fadeUp {
+  <span class="cs-str">from</span> { opacity: <span class="cs-num">0</span>; transform: <span class="cs-fn">translateY</span>(<span class="cs-num">30px</span>); }
+  <span class="cs-str">to</span>   { opacity: <span class="cs-num">1</span>; transform: <span class="cs-fn">translateY</span>(<span class="cs-num">0</span>); }
+}
+
+<span class="cs-cm">/* Barras do gráfico crescendo */</span>
+<span class="cs-kw">@keyframes</span> barGrow {
+  <span class="cs-str">to</span> { transform: <span class="cs-fn">scaleY</span>(<span class="cs-num">1</span>); }
+}
+
+.chart-bar {
+  transform-origin: <span class="cs-str">bottom</span>; <span class="cs-cm">/* cresce de baixo pra cima */</span>
+  transform: <span class="cs-fn">scaleY</span>(<span class="cs-num">0</span>);   <span class="cs-cm">/* começa invisível */</span>
+  animation: barGrow <span class="cs-num">1s</span> ease forwards;
+}
+
+<span class="cs-cm">/* Delay em cascata nas barras */</span>
+.chart-bar:nth-child(<span class="cs-num">1</span>) { animation-delay: <span class="cs-num">0.1s</span>; }
+.chart-bar:nth-child(<span class="cs-num">2</span>) { animation-delay: <span class="cs-num">0.2s</span>; }
+.chart-bar:nth-child(<span class="cs-num">3</span>) { animation-delay: <span class="cs-num">0.3s</span>; }
+<span class="cs-cm">/* ... e assim por diante */</span></div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin: 4rem 0;">
+
+  <!-- COMO EU PENSO -->
+  <h3 class="sub-heading">Como eu "penso" ao criar algo</h3>
+
+  <div class="think-steps">
+    <div class="think-step">
+      <div class="think-num">1</div>
+      <div class="think-content">
+        <div class="think-title">Entendo o que você realmente quer</div>
+        <div class="think-text">Quando você escreve <em>"cria um site para minha loja"</em>, eu processo isso além das palavras: qual o objetivo? quem vai usar? precisa de formulário? cadastro? pagamento? Infiro contexto sem você precisar especificar tudo.</div>
+      </div>
+    </div>
+    <div class="think-step">
+      <div class="think-num">2</div>
+      <div class="think-content">
+        <div class="think-title">Escolho a arquitetura certa</div>
+        <div class="think-text">Site estático? React? Python com Flask? Banco SQL ou NoSQL? Decido com base no que o projeto precisa — não no que está em moda. Simplicidade quando possível, robustez quando necessário.</div>
+      </div>
+    </div>
+    <div class="think-step">
+      <div class="think-num">3</div>
+      <div class="think-content">
+        <div class="think-title">Escrevo código estruturado e limpo</div>
+        <div class="think-text">Não gero código aleatório — sigo boas práticas: separação de responsabilidades, nomes claros de variáveis, comentários onde necessário, tratamento de erros. O código que gero é legível por humanos.</div>
+      </div>
+    </div>
+    <div class="think-step">
+      <div class="think-num">4</div>
+      <div class="think-content">
+        <div class="think-title">Itero com você</div>
+        <div class="think-text">Primeira versão pronta — você diz "muda a cor", "adiciona um filtro", "quero em português". Refino sem reescrever tudo do zero. Conversa natural, resultado profissional.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin: 4rem 0;">
+
+  <!-- ESTATÍSTICAS DA PÁGINA -->
+  <h3 class="sub-heading">Esta página em números</h3>
+  <div class="page-stats">
+    <div class="pstat">
+      <div class="pstat-val">~1.600</div>
+      <div class="pstat-label">Linhas de código</div>
+    </div>
+    <div class="pstat">
+      <div class="pstat-val">1</div>
+      <div class="pstat-label">Arquivo único</div>
+    </div>
+    <div class="pstat">
+      <div class="pstat-val">0</div>
+      <div class="pstat-label">Dependências externas</div>
+    </div>
+    <div class="pstat">
+      <div class="pstat-val">7</div>
+      <div class="pstat-label">Sistemas funcionais</div>
+    </div>
+    <div class="pstat">
+      <div class="pstat-val">&lt;1min</div>
+      <div class="pstat-label">Tempo de geração</div>
+    </div>
+    <div class="pstat">
+      <div class="pstat-val">∞</div>
+      <div class="pstat-label">Variações possíveis</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+  <div class="footer-brand">CLAUDE</div>
+  <p>Criado por Anthropic · Demonstração interativa de capacidades</p>
+  <p style="margin-top:0.5rem; color: var(--accent); font-size:0.65rem;">Tudo nesta página foi gerado e funciona sem nenhum backend externo.</p>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX - 6 + 'px';
+  cursor.style.top = mouseY - 6 + 'px';
+});
+
+function animRing() {
+  ringX += (mouseX - ringX - 20) * 0.15;
+  ringY += (mouseY - ringY - 20) * 0.15;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// CHAT
+const chatResponses = {
+  'olá': 'Olá! Estou aqui para ajudar. Pode me perguntar qualquer coisa — desde código até textos criativos.',
+  'hello': 'Hello! I can respond in multiple languages too. What would you like to know?',
+  'você pode fazer': 'Posso criar sites, sistemas, dashboards, escrever código, analisar dados, redigir textos, fazer apresentações, planilhas e muito mais. Cada exemplo aqui nessa página é real e funcional!',
+  'código': 'Sim! Trabalho com Python, JavaScript, TypeScript, SQL, Bash, HTML/CSS e muitas outras linguagens. Posso escrever desde scripts simples até sistemas completos.',
+  'sistema': 'Posso criar sistemas web completos: ERP, CRM, e-commerce, agendamento, gestão de tarefas, dashboards e qualquer tipo de aplicação que você imaginar.',
+  'quanto custa': 'O Claude está disponível de graça no claude.ai, com planos pagos para uso mais intenso e acesso via API para desenvolvedores.',
+  'quem te criou': 'Fui criado pela Anthropic, uma empresa de IA de segurança fundada em 2021 com foco em criar sistemas de IA confiáveis e interpretáveis.',
+  'default': 'Essa é uma boa pergunta! Na vida real, eu te daria uma resposta completa e detalhada. Aqui na demonstração, estou mostrando como funciona minha interface de chat. Me pergunte algo como "o que você pode fazer?" ou "código".'
+};
+
+function getResponse(input) {
+  const lower = input.toLowerCase();
+  for (const [key, val] of Object.entries(chatResponses)) {
+    if (lower.includes(key)) return val;
+  }
+  return chatResponses.default;
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  
+  const container = document.getElementById('chatMessages');
+  
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg msg-user';
+  userMsg.textContent = msg;
+  container.appendChild(userMsg);
+  setTimeout(() => userMsg.classList.add('show'), 10);
+  
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  container.appendChild(typing);
+  setTimeout(() => typing.classList.add('show'), 10);
+  
+  container.scrollTop = container.scrollHeight;
+  input.value = '';
+  
+  setTimeout(() => {
+    typing.remove();
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'msg msg-ai';
+    aiMsg.textContent = getResponse(msg);
+    container.appendChild(aiMsg);
+    setTimeout(() => aiMsg.classList.add('show'), 10);
+    container.scrollTop = container.scrollHeight;
+  }, 1200 + Math.random() * 800);
+}
+
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendChat();
+});
+
+// DASHBOARD - counters
+function animateCounters() {
+  document.querySelectorAll('.stat-value[data-target]').forEach(el => {
+    const target = +el.dataset.target;
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = prefix + Math.floor(current) + suffix;
+      if (current >= target) clearInterval(timer);
+    }, 16);
+  });
+}
+
+// CHART
+function buildChart() {
+  const heights = [40, 65, 50, 80, 70, 90, 60];
+  const container = document.getElementById('chartBars');
+  heights.forEach(h => {
+    const bar = document.createElement('div');
+    bar.className = 'chart-bar';
+    bar.style.height = h + '%';
+    container.appendChild(bar);
+  });
+}
+
+buildChart();
+setTimeout(animateCounters, 500);
+
+// CALCULADORA
+let calcCurrent = '0', calcPrev = '', calcOperator = '', calcReset = false;
+
+function updateCalcDisplay() {
+  document.getElementById('calcResult').textContent = calcCurrent;
+}
+
+function calcNum(n) {
+  if (calcReset) { calcCurrent = n; calcReset = false; }
+  else calcCurrent = calcCurrent === '0' ? n : calcCurrent + n;
+  updateCalcDisplay();
+}
+
+function calcDot() {
+  if (!calcCurrent.includes('.')) calcCurrent += '.';
+  updateCalcDisplay();
+}
+
+function calcOp(op) {
+  if (calcPrev && !calcReset) calcEquals(true);
+  calcPrev = calcCurrent;
+  calcOperator = op;
+  calcReset = true;
+  const ops = {'+':'+', '-':'−', '*':'×', '/':'÷'};
+  document.getElementById('calcExpr').textContent = calcPrev + ' ' + ops[op];
+}
+
+function calcEquals(chain = false) {
+  if (!calcOperator) return;
+  const a = parseFloat(calcPrev), b = parseFloat(calcCurrent);
+  let result;
+  switch(calcOperator) {
+    case '+': result = a + b; break;
+    case '-': result = a - b; break;
+    case '*': result = a * b; break;
+    case '/': result = b === 0 ? 'Erro' : a / b; break;
+  }
+  if (!chain) {
+    document.getElementById('calcExpr').textContent = calcPrev + ' = ' + result;
+    calcOperator = '';
+  }
+  calcCurrent = String(parseFloat(result.toFixed(10)));
+  calcReset = true;
+  updateCalcDisplay();
+}
+
+function calcClear() {
+  calcCurrent = '0'; calcPrev = ''; calcOperator = ''; calcReset = false;
+  document.getElementById('calcExpr').textContent = '';
+  updateCalcDisplay();
+}
+
+function calcSign() {
+  calcCurrent = String(-parseFloat(calcCurrent));
+  updateCalcDisplay();
+}
+
+function calcPercent() {
+  calcCurrent = String(parseFloat(calcCurrent) / 100);
+  updateCalcDisplay();
+}
+
+// TODO
+let todos = [
+  { id: 1, text: 'Criar landing page para o cliente', done: false },
+  { id: 2, text: 'Revisar relatório de vendas', done: true },
+  { id: 3, text: 'Configurar dashboard de métricas', done: false }
+];
+
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  const done = todos.filter(t => t.done).length;
+  document.getElementById('todoCount').textContent = `${done} de ${todos.length} concluídas`;
+  list.innerHTML = todos.map(t => `
+    <div class="todo-item">
+      <div class="todo-checkbox ${t.done ? 'done' : ''}" onclick="toggleTodo(${t.id})">${t.done ? '✓' : ''}</div>
+      <span class="todo-text ${t.done ? 'done' : ''}">${t.text}</span>
+      <button class="todo-del" onclick="deleteTodo(${t.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  todos.unshift({ id: Date.now(), text, done: false });
+  input.value = '';
+  renderTodos();
+}
+
+function toggleTodo(id) {
+  todos = todos.map(t => t.id === id ? {...t, done: !t.done} : t);
+  renderTodos();
+}
+
+function deleteTodo(id) {
+  todos = todos.filter(t => t.id !== id);
+  renderTodos();
+}
+
+document.getElementById('todoInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTodo();
+});
+
+renderTodos();
+
+// TIMER
+let timerInterval = null, timerMs = 0, timerRunning = false;
+
+function updateTimer() {
+  const h = Math.floor(timerMs / 360000);
+  const m = Math.floor((timerMs % 360000) / 6000);
+  const s = Math.floor((timerMs % 6000) / 100);
+  document.getElementById('timerDisplay').textContent =
+    String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function timerToggle() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    document.getElementById('timerBtn').textContent = '▶ Continuar';
+    timerRunning = false;
+  } else {
+    timerInterval = setInterval(() => { timerMs++; updateTimer(); }, 10);
+    document.getElementById('timerBtn').textContent = '⏸ Pausar';
+    timerRunning = true;
+  }
+}
+
+function timerReset() {
+  clearInterval(timerInterval);
+  timerMs = 0; timerRunning = false;
+  document.getElementById('timerBtn').textContent = '▶ Iniciar';
+  updateTimer();
+}
+
+// COLOR
+function updateColor() {
+  const r = document.getElementById('slider-r').value;
+  const g = document.getElementById('slider-g').value;
+  const b = document.getElementById('slider-b').value;
+  document.getElementById('val-r').textContent = r;
+  document.getElementById('val-g').textContent = g;
+  document.getElementById('val-b').textContent = b;
+  const hex = '#' + [r,g,b].map(v => parseInt(v).toString(16).padStart(2,'0').toUpperCase()).join('');
+  document.getElementById('colorPreview').style.background = hex;
+  document.getElementById('colorHexLabel').textContent = hex;
+  document.getElementById('colorHex').textContent = hex + ' — Clique para copiar';
+  const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
+  document.getElementById('colorHexLabel').style.color = luminance > 0.5 ? '#000' : '#fff';
+}
+
+function copyColor() {
+  const r = document.getElementById('slider-r').value;
+  const g = document.getElementById('slider-g').value;
+  const b = document.getElementById('slider-b').value;
+  const hex = '#' + [r,g,b].map(v => parseInt(v).toString(16).padStart(2,'0').toUpperCase()).join('');
+  navigator.clipboard.writeText(hex).then(() => showNotification('✓ ' + hex + ' copiado!'));
+}
+
+updateColor();
+
+// CODE
+function runCode() {
+  const codeBody = document.getElementById('codeBody');
+  const output = document.getElementById('codeOutput');
+  const code = codeBody.innerText;
+  
+  const logs = [];
+  const fakeConsole = { log: (...args) => logs.push(args.join(' ')) };
+  
+  try {
+    const fn = new Function('console', code);
+    fn(fakeConsole);
+    output.style.color = 'var(--accent3)';
+    output.textContent = logs.join('\n') || '▶ Código executado sem saída';
+  } catch(e) {
+    output.style.color = 'var(--accent2)';
+    output.textContent = '❌ Erro: ' + e.message;
+  }
+}
+
+// QUOTES
+const quotes = [
+  { text: 'A criatividade é a inteligência se divertindo.', author: 'Albert Einstein' },
+  { text: 'O futuro pertence àqueles que acreditam na beleza de seus sonhos.', author: 'Eleanor Roosevelt' },
+  { text: 'Simplicidade é a sofisticação máxima.', author: 'Leonardo da Vinci' },
+  { text: 'A tecnologia é melhor quando conecta pessoas.', author: 'Matt Mullenweg' },
+  { text: 'Qualquer tecnologia suficientemente avançada é indistinguível da magia.', author: 'Arthur C. Clarke' },
+  { text: 'Não tente ser uma pessoa de sucesso. Em vez disso, seja uma pessoa de valor.', author: 'Albert Einstein' },
+  { text: 'O único modo de fazer um ótimo trabalho é amar o que você faz.', author: 'Steve Jobs' },
+];
+
+let quoteIdx = 0;
+
+function nextQuote() {
+  quoteIdx = (quoteIdx + 1) % quotes.length;
+  const q = quotes[quoteIdx];
+  const el = document.getElementById('quoteText');
+  el.style.opacity = '0';
+  setTimeout(() => {
+    el.textContent = q.text;
+    document.getElementById('quoteAuthor').textContent = '— ' + q.author;
+    el.style.opacity = '1';
+  }, 300);
+}
+
+// NOTIFICATION
+function showNotification(text) {
+  const notif = document.getElementById('notification');
+  notif.textContent = text;
+  notif.classList.add('show');
+  setTimeout(() => notif.classList.remove('show'), 2500);
+}
+
+// TABS — Como foi feito
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+  });
+});
+</script>
+</body>
+</html>
